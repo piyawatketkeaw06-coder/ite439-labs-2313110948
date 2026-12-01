@@ -1,10 +1,10 @@
 // ============================================================
 // L02 · Lab ส่วนที่ 1 — OOP ใน Dart (L02/week02_oop.dart)
-// ชื่อ-สกุล: ______________________  รหัสนักศึกษา: ____________
+// ชื่อ-สกุล: Piyawat ketkeaw  รหัสนักศึกษา: 2313110948
 // ============================================================
 //
 // รันใน terminal ของ VS Code (โฟลเดอร์นอกสุดของ repo):
-//   PS C:\src\projects\ite439-labs-<รหัส>> dart run L02\week02_oop.dart
+//   PS C:\src\projects\ite439-labs-<2313110948>> dart run L02\week02_oop.dart
 // เครื่องรันไม่ได้: ทำบน https://dartpad.dev แล้วคัดลอกโค้ดทั้งไฟล์กลับมาวางที่นี่ก่อน commit
 // ผ่านแต่ละข้อ commit ทันที เช่น  git commit -m "L02: ทำข้อ 1 เสร็จ"
 // ข้อ 1-4 เป็น Core (ทุกคนต้องทำ)  ข้อ 5 เป็น Stretch
@@ -34,7 +34,7 @@ void main() {
   );
   print(book);
   // ควรได้: Book(b1) เรียน Flutter ใน 14 สัปดาห์ 450.00 บาท โดย สมชาย 280 หน้า
-  print(book.isInStock);          // true  (สืบทอดมาจาก Product)
+  print(book.isInStock);       // true  (สืบทอดมาจาก Product)
 
   print('--- ข้อ 4 ---');
   final cart = <Product>[mouse, laptop, book];
@@ -65,8 +65,18 @@ void main() {
 // ------------------------------------------------------------
 class Product {
   // TODO: ประกาศ field ทั้ง 4 ตัว (ใช้ final)
+  final String id;
+  final String name;
+  final double price;
+  final int stock;
 
   // TODO: เขียน constructor แบบ named parameter
+  Product({
+    required this.id,
+    required this.name,
+    required this.price,
+    this.stock = 0,
+  });
 
   // ------------------------------------------------------------
   // ข้อ 2 — getter 2 ตัว
@@ -78,8 +88,10 @@ class Product {
   //      ไม่มีวงเล็บ และเรียกใช้โดยไม่ต้องใส่ ()
   // ------------------------------------------------------------
   // TODO: เขียน getter isInStock
+  bool get isInStock => stock > 0;
 
   // TODO: เขียน getter priceWithVat
+  String get priceWithVat => (price * 1.07).toStringAsFixed(2);
 
   // ------------------------------------------------------------
   // ข้อ 4 — method shippingLabel()
@@ -91,8 +103,13 @@ class Product {
   // ข้อนี้จะถูก override ใน class Book ด้วย ดูข้อ 3 ประกอบ
   // ------------------------------------------------------------
   // TODO: เขียน method shippingLabel()
+  String shippingLabel() {
+    return price >= 1000 ? 'ส่งฟรี' : 'ค่าส่ง 50 บาท';
+  }
 
   // TODO: override toString()
+  @override
+  String toString() => 'Product($id) $name ${price.toStringAsFixed(2)} บาท';
 }
 
 // ------------------------------------------------------------
@@ -109,7 +126,24 @@ class Product {
 //        Book({required super.id, required super.name, ... , required this.author, ...});
 // ------------------------------------------------------------
 class Book extends Product {
-  // TODO
+  final String author;
+  final int pages;
+
+  Book({
+    required super.id,
+    required super.name,
+    required super.price,
+    super.stock,
+    required this.author,
+    required this.pages,
+  });
+
+  @override
+  String toString() =>
+      'Book($id) $name ${price.toStringAsFixed(2)} บาท โดย $author $pages หน้า';
+
+  @override
+  String shippingLabel() => 'ส่งฟรีทุกกรณี (หนังสือ)';
 }
 
 // ------------------------------------------------------------
@@ -123,6 +157,9 @@ class Book extends Product {
 //      ไม่ต้องคิด VAT · ระวัง: var total = 0; จะเป็น int แล้วบวก double ไม่ได้
 // ------------------------------------------------------------
 String totalPrice(List<Product> items) {
-  // TODO
-  return '';
+  double total = 0;
+  for (final item in items) {
+    total += item.price;
+  }
+  return total.toStringAsFixed(2);
 }
